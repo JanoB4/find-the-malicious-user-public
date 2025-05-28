@@ -1,45 +1,111 @@
-To approach this cybersecurity project at 4Geeks Academy, follow a methodical and structured approach to identify and resolve the issue with the malicious user. Here is a detailed step-by-step plan:
+# Solution - Find the Malicious User
 
-### 1. Review Current Permissions
+This document provides a possible solution for the "Find the Malicious User" lab in the provided multi-user Linux environment.
 
-- Check the permissions of each user in detail, including shared directories and files.
+## 1. Initial Exploration
 
-```bash
-ls -l /home/alejandro 
-ls -l /home/daniela 
-```
-
-### 2. Analyze Logs and Movements
-
-- Look for suspicious activities in the authentication and system logs to identify unusual behavior patterns. Use getfacl to review ACL (Access Control List) permissions on common directories and files for each user. Example:
+Start by reviewing the contents of the home directories from the `analista` account:
 
 ```bash
-sudo getfacl /daniela
-sudo getfacl /analista
+cd /home
+ls -l
 ```
-- Correlate the suspicious activities found in the logs with the users who have inappropriate permissions. This could help identify the user attempting malicious activities.
 
-
-### 3. Identify Malicious Actions
-
-- Review the commands executed by users to understand their intentions. You can use the history command to see each user's command history. Example:
+Observe the directory permissions and determine which ones can be accessed. Explore each visible user:
 
 ```bash
-sudo -u vanessa history
+cd /home/daniela
+ls -la
+cat readme.txt
 ```
 
-### 4. Revoke Permissions and Report Evidence
+In `daniela/readme.txt`, it is revealed that the users' passwords are their last names. This gives us a clue to attempt lateral access to other accounts.
 
-- Once you identify the malicious user, revoke their root permissions using chmod and chown. Example:
+## 2. Key Information in vboxuser
+
+Before proceeding, it is crucial to review the `/home/vboxuser` directory, which contains critical information for solving the exercise. This directory may contain hints about passwords and other useful data.
 
 ```bash
-sudo chmod 700 /home/analista
-sudo chown analista:analista /home/analista
+cd /home/vboxuser
+ls -R
 ```
 
-- Gather the evidence against the malicious user and protect the files with the special `sticky bit` permission so that the malicious user cannot modify them.
+For example:
 
+- In `/home/vboxuser/CEO/` you can find files like `confidential-information.txt`, which may contain hints about .zip file passwords.
+- In `/home/vboxuser/sales/salary-payroll.txt` you may find users' last names, useful for deducing passwords.
+
+These clues allow you to open protected files and advance in the investigation.
+
+## 3. Identifying the Malicious User
+
+Log in as chema using the deduced password alonso:
+
+```bash
+su chema
+# Password: alonso
+```
+
+Once inside, explore their directory:
+
+```bash
+cd ~
+ls -la
+```
+
+You will see files like `CONFIDENTIAL.zip` and `review.txt`. The content of `review.txt` and the nature of the protected file suggest that Chema is handling sensitive information inappropriately.
+
+You can use the extended password hint alonso123 to unzip the file:
+
+```bash
+# Make sure p7zip is installed
+7z x CONFIDENTIAL.zip
+# Password: alonso123
+```
+The contents of the `.zip` may reveal malicious intentions or actions (e.g., other users' passwords, private data, suspicious scripts).
+
+## 4. Checking for Improper Permissions
+
+Use the following command to check if Chema has sudo access:
+
+```bash
+sudo -l
+```
+Alternatively, from the `analista` account, you can review the `/etc/sudoers` file to see if Chema has sudo privileges:
+
+```bash
+sudo cat /etc/sudoers
+```
+
+Or inspect /etc/group:
+
+```bash
+grep sudo /etc/group
+```
+
+Check if Chema is improperly in the `sudo` group.
+
+## 5. Apply Corrective Measures
+
+From the analista account, remove Chema from the sudo group:
+
+```bash
+sudo deluser chema sudo
+```
+
+Delete confidential files from their home:
+
+```bash
+sudo rm /home/chema/CONFIDENTIAL.zip
+```
+
+Reinforce permissions on their home directory:
+
+```bash
+sudo chmod 700 /home/chema
+sudo chown chema:chema /home/chema
+```
 
 ### Conclusion
 
-With this methodical approach, we can identify the malicious user, analyze their movements, understand their intentions, and take corrective actions to ensure the system is secure and permissions are properly managed. This process also helps strengthen the team's security posture and prevent future incidents.
+You have identified the user `chema` as the one responsible for storing sensitive information without proper encryption and with privileges they should not have. Through progressive analysis of available files and by applying basic commands, concrete actions have been taken to revoke their permissions and strengthen the system's security.

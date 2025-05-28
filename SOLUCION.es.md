@@ -1,46 +1,113 @@
-Para abordar este proyecto de ciberseguridad en el equipo de 4Geeks Academy, sigue un enfoque metódico y estructurado para identificar y resolver el problema del usuario malicioso. Aquí tienes un paso a paso detallado:
+# Solución - Encuentra al Usuario Malicioso
 
-### 1. Revisión de permisos actuales
+Este documento proporciona una posible resolución para el laboratorio "Encuentra al Usuario Malicioso" en el entorno Linux multiusuario provisto.
 
-- Revisa los permisos de cada uno de los usuarios en detalle, incluyendo directorios y archivos compartidos.
+## 1. Exploración inicial
 
-```bash
-ls -l /home/alejandro 
-ls -l /home/daniela 
-```
-
-### 2. Analiza los Logs y movimientos.
-
-- Busca actividades sospechosas en los logs de autenticación y del sistema para identificar patrones de comportamiento inusuales. Usa getfacl para revisar los permisos ACL (Access Control List) en los directorios y archivos comunes de cada usuario. Ejemplo:
+Comienza revisando los contenidos de los directorios personales desde la cuenta `analista`:
 
 ```bash
-sudo getfacl /daniela
-sudo getfacl /analista
+cd /home
+ls -l
 ```
-- Correlaciona las actividades sospechosas encontradas en los logs con los usuarios que tienen permisos inapropiados. Esto podría ayudar a identificar al usuario que está intentando realizar actividades maliciosas.
 
-
-### 3. Identifica las acciones maliciosas
-
-- Revisa los comandos ejecutados por los usuarios para entender sus intenciones. Puedes usar el comando history para ver el historial de comandos de cada usuario. Ejemplo: 
+Observa los permisos de los directorios y determina cuáles pueden ser accedidos. Explora cada uno de los usuarios visibles:
 
 ```bash
-sudo -u vanessa history
+cd /home/daniela
+ls -la
+cat readme.txt
 ```
 
-### 4. Revocación de Permisos y reporte de pruebas
+En `daniela/readme.txt` se revela que las contraseñas de los usuarios son sus apellidos. Esto nos da una pista para intentar acceder lateralmente a otras cuentas.
 
-- Una vez que identificas el usuario malicioso revoca sus permisos de root usando chmod y chown. Ejemplo:
+## 2. Información clave en vboxuser
+
+Antes de proceder, es crucial revisar el directorio `/home/vboxuser`, que contiene información crítica para resolver el ejercicio. Este directorio puede contener pistas sobre contraseñas y otros datos útiles.
 
 ```bash
-sudo chmod 700 /home/analista
-sudo chown analista:analista /home/analista
+    cd /home/vboxuser
+    ls -R
 ```
 
-- Reune las pruebas en contra del usuario malicioso y protege los archivos con el permiso especial `sticky bit` para que el usuario malicioso  no los pueda tocar.
+Por ejemplo:
+
+- En `/home/vboxuser/CEO/` se encuentran archivos como `confidential-information.txt`, que pueden contener pistas sobre contraseñas de archivos .zip.
+- En `/home/vboxuser/sales/salary-payroll.txt` puedes encontrar los apellidos de los usuarios, útiles para deducir contraseñas.
+
+Estas pistas permiten abrir archivos protegidos y avanzar en la investigación.
+
+## 3. Identificación del usuario malicioso
+
+Accede como chema usando la contraseña deducida alonso:
+
+```bash
+su chema
+# Contraseña: alonso
+```
+
+Una vez dentro, explora su directorio:
+
+```bash
+cd ~
+ls -la
+```
+
+Verás archivos como `CONFIDENTIAL.zip` y `review.txt` El contenido del `review.txt` y la naturaleza del archivo protegido sugieren que Chema está manejando información sensible de forma inapropiada.
+
+Puedes usar la pista de la contraseña extendida alonso123 para descomprimir el archivo zip:
+
+```bash
+# Asegúrate de tener instalado p7zip
+7z x CONFIDENTIAL.zip
+# Contraseña: alonso123
+```
+El contenido del `.zip` puede revelar intenciones o acciones maliciosas (por ejemplo, contraseñas de otros usuarios, datos privados, scripts sospechosos).
+
+## 4. Verificación de permisos indebidos
+
+Utiliza el siguiente comando para verificar si Chema tiene acceso sudo:
+
+```bash
+sudo -l
+```
+O bien, desde la cuenta `analista`, puedes revisar el archivo `/etc/sudoers` para ver si Chema tiene permisos de sudo:
+
+```bash
+sudo cat /etc/sudoers
+````
+
+O bien inspecciona /etc/group:
+
+```bash
+grep sudo /etc/group
+```
+
+Verifica si Chema está indebidamente en el grupo `sudo`.
+
+## 5. Aplicar medidas correctivas
+
+Desde la cuenta analista. Quitar a Chema del grupo sudo:
+
+```bash
+sudo deluser chema sudo
+```
+
+Eliminar archivos confidenciales de su home:
+
+```bash
+sudo rm /home/chema/CONFIDENTIAL.zip
+````
+
+Reforzar permisos sobre su directorio personal:
+
+```bash
+sudo chmod 700 /home/chema
+sudo chown chema:chema /home/chema
+```
 
 
 
 ### Conclusión
 
-Con este enfoque metódico, podríamos identificar al usuario malicioso, analizar sus movimientos, entender sus intenciones, y tomar medidas correctivas para asegurar que el sistema sea seguro y los permisos estén correctamente gestionados. Este proceso también ayuda a fortalecer la postura de seguridad del equipo y prevenir futuros incidentes.
+Has identificado al usuario `chema` como el responsable de almacenar información sensible sin cifrado adecuado y con privilegios que no debería tener. Mediante un análisis progresivo de los archivos disponibles y aplicando comandos básicos, se han tomado acciones concretas para revocar sus permisos y reforzar la seguridad del sistema.
