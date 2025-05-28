@@ -1,4 +1,4 @@
-Para abordar este proyecto de ciberseguridad en el equipo de 4Geeks Academy, seguiría un enfoque metódico y estructurado para identificar y resolver el problema del usuario malicioso. Aquí tienes un paso a paso detallado:
+Para abordar este proyecto de ciberseguridad en el equipo de 4Geeks Academy, sigue un enfoque metódico y estructurado para identificar y resolver el problema del usuario malicioso. Aquí tienes un paso a paso detallado:
 
 ### 1. Revisión de permisos actuales
 
