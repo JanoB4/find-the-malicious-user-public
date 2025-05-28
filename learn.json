@@ -8,8 +8,8 @@
     "us": "This project aims to identify and address unauthorized access within the cybersecurity team at 4Geeks Academy. By analyzing user permissions, system logs, and suspicious activities, we will pinpoint the malicious user, understand their actions, and implement corrective measures to ensure the security of the Ubuntu-based web server. The project involves a detailed review of permissions, continuous monitoring, and enhanced security training for the team to prevent future incidents."
   },
   "solution": {
-    "en": "https://github.com/breatheco-de/find-the-malicius-user/blob/main/SOLUTION.md",
-    "es": "https://github.com/breatheco-de/find-the-malicius-user/blob/main/SOLUCION.md"
+    "en": "https://github.com/breatheco-de/find-the-malicius-user/blob/solution/SOLUTION.md",
+    "es": "https://github.com/breatheco-de/find-the-malicius-user/blob/solution/SOLUTION.es.md"
   },
   "preview": "https://github.com/breatheco-de/find-the-malicius-user/blob/main/.learn/assets/preview-malicious.jpg?raw=true",
   "technologies": ["Linux", "ubuntu", "cybersecurity", "ciberseguridad"],
