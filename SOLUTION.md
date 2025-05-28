@@ -1,4 +1,4 @@
-To approach this cybersecurity project at 4Geeks Academy, I would follow a methodical and structured approach to identify and resolve the issue with the malicious user. Here is a detailed step-by-step plan:
+To approach this cybersecurity project at 4Geeks Academy, follow a methodical and structured approach to identify and resolve the issue with the malicious user. Here is a detailed step-by-step plan:
 
 ### 1. Review Current Permissions
 
